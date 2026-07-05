@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Happy Birthday My Beloved one</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1a0a1e;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        canvas:active {
+            cursor: grabbing;
+        }
+
+        /* ── overlay content ── */
+        .container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container > * {
+            pointer-events: none;
+        }
+
+        .title {
+            position: absolute;
+            top: 35px;
+            color: rgba(255, 200, 230, 0.9);
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-size: clamp(0.9rem, 2.5vw, 1.8rem);
+            text-shadow: 0 0 50px rgba(255, 150, 200, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 12px 30px;
+            border-radius: 60px;
+            background: rgba(40, 15, 50, 0.25);
+            border: 1px solid rgba(255, 180, 220, 0.1);
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        .subtitle {
+            position: absolute;
+            top: 95px;
+            color: rgba(255, 180, 210, 0.5);
+            font-size: clamp(0.6rem, 1.2vw, 0.9rem);
+            letter-spacing: 3px;
+            font-weight: 300;
+            pointer-events: none;
+            text-align: center;
+            padding: 0 20px;
+            background: rgba(40, 15, 50, 0.1);
+            padding: 6px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            transition: opacity 0.8s ease;
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 95px;
+            color: rgba(255, 180, 210, 0.3);
+            font-size: clamp(0.45rem, 0.8vw, 0.7rem);
+            letter-spacing: 2px;
+            pointer-events: none;
+            text-align: center;
+            line-height: 2.2;
+            background: rgba(40, 15, 50, 0.1);
+            padding: 8px 24px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 180, 220, 0.03);
+            transition: opacity 0.8s ease;
+        }
+
+        .instructions span {
+            display: inline-block;
+            margin: 0 6px;
+            opacity: 0.6;
+        }
+
+        .instructions .highlight {
+            color: rgba(255, 200, 230, 0.4);
+        }
+
+        .progress {
+            position: absolute;
+            bottom: 50px;
+            color: rgba(255, 180, 210, 0.3);
+            font-size: clamp(0.5rem, 0.8vw, 0.75rem);
+            letter-spacing: 3px;
+            pointer-events: none;
+            animation: pulse-hint 3s ease-in-out infinite;
+            background: rgba(40, 15, 50, 0.08);
+            padding: 6px 18px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            transition: opacity 0.8s ease;
+            font-weight: 300;
+        }
+
+        .center-hint {
+            position: absolute;
+            bottom: 140px;
+            color: rgba(255, 180, 210, 0.08);
+            font-size: clamp(0.4rem, 0.7vw, 0.6rem);
+            letter-spacing: 2px;
+            pointer-events: none;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .center-hint.visible {
+            opacity: 0.3;
+        }
+
+        @keyframes pulse-hint {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.6; }
+        }
+
+        /* ── memory card (liquid glass) ── */
+        .memory-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7) rotateX(15deg);
+            background: rgba(45, 20, 55, 0.5);
+            backdrop-filter: blur(40px) saturate(1.4);
+            -webkit-backdrop-filter: blur(40px) saturate(1.4);
+            border: 1px solid rgba(255, 200, 230, 0.15);
+            border-radius: 40px;
+            padding: 40px 44px;
+            max-width: 520px;
+            width: 90%;
+            box-shadow: 
+                0 50px 100px rgba(0,0,0,0.6),
+                0 0 0 1px rgba(255, 200, 230, 0.05) inset,
+                0 0 80px rgba(255, 150, 200, 0.06);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 999;
+            pointer-events: none;
+            text-align: center;
+            color: #f5e8f0;
+        }
+
+        .memory-card.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1) rotateX(0deg);
+            pointer-events: auto;
+        }
+
+        .memory-card .star-icon {
+            font-size: 2.6rem;
+            opacity: 0.8;
+            margin-bottom: 8px;
+            display: block;
+            filter: drop-shadow(0 0 30px rgba(255, 150, 200, 0.3));
+            animation: spin-icon 8s linear infinite;
+        }
+
+        @keyframes spin-icon {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .memory-card h2 {
+            font-weight: 400;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+            color: #ffe0f0;
+            text-shadow: 0 0 40px rgba(255, 150, 200, 0.2);
+        }
+
+        .memory-card .memory-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            font-weight: 300;
+            color: #f0e0f0;
+            padding: 8px 0 4px;
+            text-shadow: 0 0 20px rgba(255, 200, 230, 0.05);
+        }
+
+        .memory-card .memory-date {
+            margin-top: 24px;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 180, 210, 0.4);
+            border-top: 1px solid rgba(255, 200, 230, 0.08);
+            padding-top: 18px;
+            display: inline-block;
+        }
+
+        .memory-card .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 22px;
+            background: none;
+            border: none;
+            color: rgba(255, 200, 230, 0.15);
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+        .memory-card .close-btn:hover {
+            color: rgba(255, 200, 230, 0.5);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        /* ── Envelope (pops up from sky) ── */
+        .envelope-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .envelope-container.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .envelope {
+            position: relative;
+            width: 340px;
+            height: 220px;
+            background: linear-gradient(145deg, rgba(245, 230, 216, 0.7), rgba(232, 212, 192, 0.7));
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border-radius: 20px 20px 14px 14px;
+            box-shadow: 
+                0 30px 80px rgba(0,0,0,0.8),
+                0 0 0 1px rgba(255, 215, 180, 0.15) inset,
+                0 0 0 2px rgba(255, 215, 180, 0.1),
+                0 0 60px rgba(255, 150, 200, 0.08);
+            transform: scale(0.8) translateY(-300px);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            border: 1px solid rgba(255, 215, 180, 0.15);
+        }
+
+        .envelope-container.visible .envelope {
+            transform: scale(1) translateY(0);
+        }
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 215, 180, 0.08), transparent 50%);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        .envelope .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 55%;
+            background: linear-gradient(180deg, rgba(240, 220, 200, 0.6), rgba(232, 208, 184, 0.6));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px 20px 0 0;
+            clip-path: polygon(0 0, 50% 70%, 100% 0);
+            border-bottom: 2px solid rgba(180, 140, 100, 0.15);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .envelope.opened .flap {
+            clip-path: polygon(0 0, 50% 0, 100% 0);
+            transform: rotateX(180deg);
+            background: linear-gradient(180deg, rgba(232, 208, 184, 0.6), rgba(220, 196, 176, 0.6));
+        }
+
+        .envelope .seal {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.2rem;
+            filter: drop-shadow(0 5px 20px rgba(200, 160, 100, 0.15));
+            animation: float-seal 3s ease-in-out infinite;
+            z-index: 2;
+            pointer-events: none;
+            background: rgba(200, 160, 100, 0.06);
+            border-radius: 50%;
+            padding: 12px;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(200, 160, 100, 0.05);
+        }
+
+        @keyframes float-seal {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0px) scale(1); }
+            50% { transform: translate(-50%, -50%) translateY(-6px) scale(1.05); }
+        }
+
+        .envelope .envelope-body {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            color: rgba(138, 122, 106, 0.5);
+            font-family: 'Georgia', serif;
+            font-size: 0.9rem;
+            text-align: center;
+            letter-spacing: 2px;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .envelope .envelope-body span {
+            display: block;
+            font-size: 0.7rem;
+            opacity: 0.5;
+            margin-top: 4px;
+        }
+
+        .envelope .tap-hint {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 215, 180, 0.5);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            animation: pulse-hint 1.5s ease-in-out infinite;
+            white-space: nowrap;
+            pointer-events: none;
+            background: rgba(40, 15, 50, 0.25);
+            padding: 6px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 180, 0.08);
+            font-weight: 300;
+        }
+
+        .envelope .tap-hint .double-icon {
+            display: inline-block;
+            animation: double-tap-pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes double-tap-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* ── Letter (liquid glass dreamy) ── */
+        .letter-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8) rotateX(15deg);
+            max-width: 600px;
+            width: 92%;
+            background: rgba(250, 240, 230, 0.6);
+            backdrop-filter: blur(40px) saturate(1.4);
+            -webkit-backdrop-filter: blur(40px) saturate(1.4);
+            border-radius: 24px;
+            padding: 50px 45px 40px;
+            box-shadow: 
+                0 40px 100px rgba(0,0,0,0.8),
+                0 0 0 1px rgba(255, 215, 180, 0.1) inset,
+                0 0 0 2px rgba(255, 215, 180, 0.08),
+                0 0 80px rgba(255, 150, 200, 0.06);
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow-y: auto;
+            max-height: 90vh;
+            border: 1px solid rgba(255, 215, 180, 0.12);
+        }
+
+        .letter-content.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotateX(0deg);
+            pointer-events: auto;
+        }
+
+        .letter-content::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            background: linear-gradient(135deg, 
+                rgba(255, 215, 180, 0.1), 
+                transparent 40%, 
+                transparent 60%, 
+                rgba(255, 180, 210, 0.05));
+            border-radius: 25px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .letter-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .letter-content::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.03);
+            border-radius: 10px;
+        }
+        .letter-content::-webkit-scrollbar-thumb {
+            background: rgba(180, 140, 100, 0.15);
+            border-radius: 10px;
+        }
+
+        .letter-content .letter-decoration {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(180, 140, 100, 0.12), transparent);
+        }
+
+        .letter-content .letter-decoration-bottom {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(180, 140, 100, 0.12), transparent);
+        }
+
+        .letter-content .close-letter {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: rgba(74, 58, 42, 0.12);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 5px 10px;
+            border-radius: 30px;
+            font-family: serif;
+            margin-bottom: 10px;
+            z-index: 2;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .letter-content .close-letter:hover {
+            color: rgba(74, 58, 42, 0.3);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .letter-content h1 {
+            font-family: 'Georgia', serif;
+            font-weight: 300;
+            font-size: 1.8rem;
+            color: rgba(74, 58, 42, 0.9);
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 6px;
+            text-shadow: 0 2px 20px rgba(180, 140, 100, 0.05);
+            clear: both;
+        }
+
+        .letter-content .letter-body {
+            font-family: 'Georgia', serif;
+            font-size: 1.05rem;
+            line-height: 2.1;
+            color: rgba(58, 47, 37, 0.9);
+            text-align: justify;
+            padding: 10px 0;
+            text-shadow: 0 1px 10px rgba(255, 255, 255, 0.05);
+        }
+
+        .letter-content .letter-body p {
+            margin-bottom: 16px;
+            text-indent: 2em;
+        }
+
+        .letter-content .letter-body .signature {
+            text-align: right;
+            font-style: italic;
+            color: rgba(106, 90, 74, 0.8);
+            margin-top: 25px;
+            text-indent: 0;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+
+        .letter-content .letter-body .signature span {
+            display: block;
+            font-size: 0.8rem;
+            opacity: 0.5;
+            margin-top: 4px;
+        }
+
+        /* ── Glass shimmer animation ── */
+        .letter-content::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.03), transparent 60%);
+            pointer-events: none;
+            animation: shimmer-glass 10s ease-in-out infinite;
+            border-radius: 25px;
+        }
+
+        @keyframes shimmer-glass {
+            0%, 100% { transform: translate(-10%, -10%) rotate(0deg); }
+            50% { transform: translate(10%, 10%) rotate(5deg); }
+        }
+
+        @media (max-width: 640px) {
+            .memory-card {
+                padding: 32px 24px;
+                border-radius: 28px;
+            }
+            .memory-card h2 { font-size: 1.4rem; }
+            .memory-card .memory-text { font-size: 1rem; }
+            .title { top: 25px; padding: 8px 18px; font-size: 0.9rem; }
+            .subtitle { top: 75px; font-size: 0.7rem; }
+            .instructions { bottom: 85px; font-size: 0.55rem; padding: 6px 16px; }
+            
+            .envelope {
+                width: 280px;
+                height: 180px;
+            }
+            .envelope .seal { font-size: 1.8rem; }
+            .envelope .tap-hint { font-size: 0.65rem; padding: 4px 14px; bottom: -45px; }
+            
+            .letter-content {
+                padding: 35px 25px 30px;
+            }
+            .letter-content h1 { font-size: 1.4rem; }
+            .letter-content .letter-body { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <!-- MEMORY CARD -->
+    <div class="memory-card" id="memoryCard">
+        <button class="close-btn" id="closeMemory">✕</button>
+        <span class="star-icon">✦</span>
+        <h2 id="memoryTitle">Title</h2>
+        <div class="memory-text" id="memoryText">Your memory will appear here.</div>
+        <div class="memory-date" id="memoryDate">—</div>
+    </div>
+
+    <!-- ENVELOPE -->
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            <div class="seal">✧</div>
+            <div class="envelope-body">
+                A letter from a person who loves you the most
+                <span>✦ ✦ ✦</span>
+            </div>
+            <div class="tap-hint"><span class="double-icon">✦ ✦</span> double tap to open <span class="double-icon">✦ ✦</span></div>
+        </div>
+    </div>
+
+    <!-- LETTER CONTENT -->
+    <div class="letter-content" id="letterContent">
+        <button class="close-letter" id="closeLetter">✕</button>
+        <div class="letter-decoration"></div>
+        <h1>✦ To My Sarah ✦</h1>
+        <div class="letter-body">
+            <p>
+                Happy 19th Birthday, my dumbo. Another year has passed, and yet the stars still spell your name across my sky.
+            </p>
+            <p>
+                I remember your last birthday—how I wrote you that email, pouring my heart out, hoping you'd feel the weight of every word. I told you then how much I missed you, how much I wanted you back. And even now, a year later, those words still hold true. They've only grown deeper, quieter, but never faded.
+            </p>
+            <p>
+                There's not a day that goes by where I don't think of you. The way you laugh through the voice  texts and calls, all that feels like it happened yesterday, but its been 3 years....Im not gonna hide the fact that im still missing even now while doing this project im in the terrace and watching the open sky which is full of stars,but still feeling the emptiness,because eventho the sky is filled with stars my star which is you still missing.....
+            </p>
+            <p>
+                Every star in this sky holds a piece of us—a fragment of a conversation, a stolen glance, a moment that felt like forever. And even though we're apart now, I carry those moments with me like constellations, mapping out the beautiful journey we shared.
+            </p>
+            <p>
+                I don't know what the future holds, but I know this: you are still the most beautiful part of my story. You are still the one I think of when the night is quiet and the stars are out. You are still my star.
+            </p>
+            <p>
+                Today, on your birthday, I wish you nothing but the brightest skies and the warmest light. But a part of me will always wish that light was shining down on us—together, like we used to be.
+            </p>
+            <p>
+                I miss you. I miss us. And I hope that somewhere, somehow, the universe finds a way to bring us back to each other, i know i shouldnt be saying this but i cant able to keep it to myself anymore it hurts.
+            </p>
+            <p>
+                Happy Birthday, my love. You are never forgotten. You are always, always in my heart.
+            </p>
+            <div class="signature">
+                — With all the love I still carry,
+                <span>Wishing you the Happiest birthday</span>
+            </div>
+        </div>
+        <div class="letter-decoration-bottom"></div>
+    </div>
+
+    <!-- UI OVERLAY -->
+    <div class="container">
+        <div class="title" id="titleText">✦ A constellation of "us"✦</div>
+        <div class="subtitle" id="subtitleText">Read all the memories for an suprise at the end</div>
+        <div class="instructions" id="instructionsText">
+            <span>↕</span> drag to explore <span>✦</span> tap a glowing star to remember
+        </div>
+        <div class="center-hint" id="centerHint">✦ double tap anywhere to find the stars ✦</div>
+        <div class="progress" id="progressText">✦ 0 / 6 memories found ✦</div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ─── YOUR MEMORIES HERE ──────────────────────────────
+            const memories = [
+                {
+                    title: "Contact exchange",
+                    text: "Yk sara we been texting eachother on instagram and on March-07-2023 i asked for your whatsapp number and thats the first time i have ever asked a girl for her number so it was kinda special for me yk and on that day you have sent the first picture of yours where you sent with your chest open like you wearing night dress or something and i said hide it and send HAHAHA, i still have those chats.",
+                    date: "March-07-2023"
+                },
+                {
+                    title: "The first Ever gift",
+                    text: "You know sara i have never received any gifts before,the first ever gift i received was by you and the second gift too by you on my 17th birthday you made a shinobu and giyu manga animation and yk im still using that animation for some edits and yk YOU STILL HAVE THAT EDIT IN YOUR PROFILE ON TITOK you know how much happy i was while seeing that on your profile even after these years? i was literally crying.",
+                    date: "August-02-2024"
+                },
+                {
+                    title: "That Late Night Calls",
+                    text: "I rememebr i stay up all night just to hear your voice because of the time difference we had i live 3hrs in future while you live 3hrs in past so while the time is 12am on your country its 3am for me amd you remember i will ask you for kiss and pretend that i didnt heard the kiss and will ask you again and again and the moments when i fall asleep on call you just wont end it quickly you will be like ending it after few mins and will be telling me on morning  like i was murmuring on sleep ahh...Those are some special moments for me.",
+                },
+                {
+                    title: "The first Meet",
+                    text: "We met on instagram i was on the dayz acc and posting edits and you randomly followed me at that time i thought youre jut a random person, but that time i didnt know that you will be this much important to me, even after years of not being together.....you were an editor too that time, i really loved your compliments on my edits that you give, it was back in 2023 .",
+                    date: "I dont remember the exact date but it was back on 2023"
+                },
+                {
+                    title: "The Letter",
+                    text: "Here comes the second most gift i have ever received in my lifetime,the letter you sent me on 2024 on my 18th birthday which made me cry..... i have never received anything as gift from anyone, the letter you sent me was the first physical gift i have ever received, Thats my all time fav cause still whenever i miss you or i face hard time i wikk weafr that hairband on my hand which gives me confort,that makes me feel like youre with me, like youre next to me, like you always say that youre always watching me.....",
+                    date: "September-03-2024"
+                },
+                {
+                    title: "The virtual gift",
+                    text: "If you remember you gave me a virtual kiss for my 17th birthday ahhhhhhhh yk i have done a mistake after we broke up you told me to delete that video and my dumb brain did deleted but i used to adore you by taking screenshot of perfect poses from that video so now i only have the screenhot of the video but not the actual video....i still regret deleting it and yk what i thought you wont send me the virtual kiss because it felt like i was asking for too much BUT YOU ACTUALLY DID that made me hop into the sky in happinesssss thats a special moment for meee and yk i really  want that audio that you used on that video cause my dumb brain deleted the video but the audio you used on that video is stll going on into my head till this day but i cant found it, that audio reminds me of you....its a nightcore like song",
+                    date: "August-02-2023"
+                }
+            ];
+            // ─── END OF MEMORIES ──────────────────────────────────
+
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            // ─── State ──────────────────────────────────────────
+            let offsetX = 0, offsetY = 0;
+            let targetOffsetX = 0, targetOffsetY = 0;
+            let isDragging = false;
+            let dragStartX, dragStartY, dragOffsetX, dragOffsetY;
+            let foundMemories = new Set();
+            let letterRevealed = false;
+            let envelopeOpened = false;
+            let isAnimatingToCenter = false;
+            let lastDoubleTapTime = 0;
+            let allFound = false;
+            let isResetting = false;
+            let memoryStars = [];
+
+            // ─── Generate Memory Stars (scattered randomly) ──
+            function generateMemoryStars() {
+                const stars = [];
+                const margin = 120;
+                const attempts = 100;
+                
+                for (let i = 0; i < 6; i++) {
+                    let x, y, valid;
+                    let attempt = 0;
+                    do {
+                        x = margin + Math.random() * (W - margin * 2);
+                        y = margin + Math.random() * (H - margin * 2);
+                        valid = true;
+                        for (const s of stars) {
+                            const dx = s.x - x;
+                            const dy = s.y - y;
+                            if (dx * dx + dy * dy < 15000) {
+                                valid = false;
+                                break;
+                            }
+                        }
+                        attempt++;
+                    } while (!valid && attempt < attempts);
+                    
+                    stars.push({
+                        x: x,
+                        y: y,
+                        baseRadius: 10 + Math.random() * 8,
+                        radius: 10 + Math.random() * 8,
+                        alpha: 0.8 + Math.random() * 0.2,
+                        pulse: Math.random() * Math.PI * 2,
+                        pulseSpeed: 0.015 + Math.random() * 0.025,
+                        glowPhase: Math.random() * Math.PI * 2,
+                        memory: memories[i] || { title: "Untitled", text: "A memory we shared.", date: "" },
+                        found: false,
+                        id: i
+                    });
+                }
+                return stars;
+            }
+
+            // ─── Background stars ──────────────────────────────
+            let bgStars = [];
+
+            function generateBackgroundStars() {
+                const stars = [];
+                for (let i = 0; i < 800; i++) {
+                    const size = 0.5 + Math.random() * 2.5;
+                    stars.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        r: size,
+                        alpha: 0.2 + Math.random() * 0.8,
+                        twinkleSpeed: 0.003 + Math.random() * 0.025,
+                        phase: Math.random() * Math.PI * 2,
+                        color: Math.random() > 0.7 ? 'pink' : 
+                               Math.random() > 0.5 ? 'white' : 'blue',
+                        brightness: 0.5 + Math.random() * 0.5
+                    });
+                }
+                return stars;
+            }
+
+            // ─── Pink dust particles ────────────────────────────
+            let dustParticles = [];
+
+            function generateDustParticles() {
+                const particles = [];
+                for (let i = 0; i < 150; i++) {
+                    particles.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        radius: 2 + Math.random() * 8,
+                        alpha: 0.02 + Math.random() * 0.08,
+                        speed: 0.0005 + Math.random() * 0.002,
+                        angle: Math.random() * Math.PI * 2,
+                        drift: 0.001 + Math.random() * 0.003,
+                        color: Math.random() > 0.5 ? 'pink' : 'purple'
+                    });
+                }
+                return particles;
+            }
+
+            // ─── Shooting stars ────────────────────────────────
+            let shootingStars = [];
+            let lastShootTime = 0;
+            const shootInterval = 1500 + Math.random() * 2000;
+
+            function createShootingStar() {
+                const startX = Math.random() * W * 0.9 + W * 0.05;
+                const startY = Math.random() * H * 0.2;
+                const angle = Math.PI / 4 + Math.random() * Math.PI / 3;
+                const speed = 5 + Math.random() * 8;
+                const color = Math.random() > 0.5 ? 
+                    `rgba(255, 200, 230, ` : 
+                    `rgba(255, 180, 210, `;
+
+                shootingStars.push({
+                    x: startX,
+                    y: startY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1.0,
+                    decay: 0.005 + Math.random() * 0.01,
+                    trail: [],
+                    color: color
+                });
+            }
+
+            // ─── Initialize ────────────────────────────────────
+            function initGame() {
+                memoryStars = generateMemoryStars();
+                bgStars = generateBackgroundStars();
+                dustParticles = generateDustParticles();
+                shootingStars.length = 0;
+                foundMemories = new Set();
+                letterRevealed = false;
+                envelopeOpened = false;
+                allFound = false;
+                isResetting = false;
+                offsetX = 0;
+                offsetY = 0;
+                targetOffsetX = 0;
+                targetOffsetY = 0;
+                
+                updateProgress();
+                
+                document.getElementById('envelopeContainer').classList.remove('visible');
+                document.getElementById('letterContent').classList.remove('visible');
+                document.getElementById('envelope').classList.remove('opened');
+                
+                document.getElementById('titleText').style.opacity = '1';
+                document.getElementById('subtitleText').style.opacity = '1';
+                document.getElementById('instructionsText').style.opacity = '1';
+                document.getElementById('progressText').style.opacity = '1';
+            }
+
+            // ─── Reset everything ─────────────────────────────
+            function resetGame() {
+                if (isResetting) return;
+                isResetting = true;
+                
+                document.getElementById('titleText').style.opacity = '0';
+                document.getElementById('subtitleText').style.opacity = '0';
+                document.getElementById('instructionsText').style.opacity = '0';
+                document.getElementById('progressText').style.opacity = '0';
+                
+                setTimeout(() => {
+                    initGame();
+                    setTimeout(() => {
+                        document.getElementById('titleText').style.opacity = '1';
+                        document.getElementById('subtitleText').style.opacity = '1';
+                        document.getElementById('instructionsText').style.opacity = '1';
+                        document.getElementById('progressText').style.opacity = '1';
+                        isResetting = false;
+                    }, 400);
+                }, 600);
+            }
+
+            // ─── UI ─────────────────────────────────────────────
+            const card = document.getElementById('memoryCard');
+            const titleEl = document.getElementById('memoryTitle');
+            const textEl = document.getElementById('memoryText');
+            const dateEl = document.getElementById('memoryDate');
+            const closeBtn = document.getElementById('closeMemory');
+            const progressText = document.getElementById('progressText');
+            const centerHint = document.getElementById('centerHint');
+            
+            const envelopeContainer = document.getElementById('envelopeContainer');
+            const envelope = document.getElementById('envelope');
+            const letterContent = document.getElementById('letterContent');
+            const closeLetter = document.getElementById('closeLetter');
+
+            let activeStarIndex = -1;
+            let centerHintTimer = null;
+            let lastMemoryClosed = false;
+
+            function updateProgress() {
+                const found = foundMemories.size;
+                const total = 6;
+                progressText.textContent = `✦ ${found} / ${total} memories found ✦`;
+                
+                if (found === total) {
+                    allFound = true;
+                }
+            }
+
+            function showMemory(index) {
+                const star = memoryStars[index];
+                if (!star) return;
+                if (!star.found) {
+                    star.found = true;
+                    foundMemories.add(index);
+                    updateProgress();
+                }
+                const mem = star.memory;
+                titleEl.textContent = mem.title || "Untitled";
+                textEl.textContent = mem.text || "We shared a beautiful moment.";
+                dateEl.textContent = mem.date ? `✦ ${mem.date}` : '✦';
+                card.classList.add('active');
+                activeStarIndex = index;
+                lastMemoryClosed = false;
+            }
+
+            function hideMemory() {
+                card.classList.remove('active');
+                activeStarIndex = -1;
+                
+                if (allFound && !lastMemoryClosed) {
+                    lastMemoryClosed = true;
+                    setTimeout(() => {
+                        if (!letterRevealed) {
+                            letterRevealed = true;
+                            envelopeContainer.classList.add('visible');
+                        }
+                    }, 300);
+                }
+            }
+
+            closeBtn.addEventListener('click', hideMemory);
+            card.addEventListener('click', (e) => {
+                if (e.target === card) hideMemory();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') hideMemory();
+            });
+
+            // ─── Center Return (Double Tap) ──────────────────
+            function returnToCenter() {
+                const now = Date.now();
+                if (now - lastDoubleTapTime < 500) {
+                    isAnimatingToCenter = true;
+                    targetOffsetX = 0;
+                    targetOffsetY = 0;
+                    
+                    centerHint.classList.add('visible');
+                    clearTimeout(centerHintTimer);
+                    centerHintTimer = setTimeout(() => {
+                        centerHint.classList.remove('visible');
+                    }, 3000);
+                    
+                    lastDoubleTapTime = 0;
+                } else {
+                    lastDoubleTapTime = now;
+                }
+            }
+
+            // ─── Envelope & Letter interactions ──────────────
+            let envelopeTapCount = 0;
+            let envelopeTapTimeout = null;
+
+            envelope.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!envelopeOpened) {
+                    envelopeTapCount++;
+                    if (envelopeTapCount === 1) {
+                        envelopeTapTimeout = setTimeout(() => {
+                            envelopeTapCount = 0;
+                        }, 500);
+                    } else if (envelopeTapCount >= 2) {
+                        clearTimeout(envelopeTapTimeout);
+                        envelopeTapCount = 0;
+                        openEnvelope();
+                    }
+                }
+            });
+
+            function openEnvelope() {
+                envelopeOpened = true;
+                envelope.classList.add('opened');
+                
+                setTimeout(() => {
+                    letterContent.classList.add('visible');
+                    setTimeout(() => {
+                        envelopeContainer.classList.remove('visible');
+                    }, 100);
+                }, 400);
+            }
+
+            closeLetter.addEventListener('click', (e) => {
+                e.stopPropagation();
+                letterContent.classList.remove('visible');
+                letterRevealed = false;
+                envelopeOpened = false;
+                envelope.classList.remove('opened');
+                
+                setTimeout(() => {
+                    resetGame();
+                }, 400);
+            });
+
+            // ─── Drag & Click ──────────────────────────────────
+            function getCanvasPos(clientX, clientY) {
+                const rect = canvas.getBoundingClientRect();
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            }
+
+            function handlePointerDown(clientX, clientY) {
+                if (envelopeContainer.classList.contains('visible') || 
+                    letterContent.classList.contains('visible') || isResetting) return;
+
+                const pos = getCanvasPos(clientX, clientY);
+                
+                returnToCenter();
+                
+                for (let i = memoryStars.length - 1; i >= 0; i--) {
+                    const s = memoryStars[i];
+                    const dx = pos.x - (s.x + offsetX);
+                    const dy = pos.y - (s.y + offsetY);
+                    const hitRadius = Math.max(s.radius * 2.5, 30);
+                    if (dx * dx + dy * dy < hitRadius * hitRadius) {
+                        showMemory(i);
+                        return;
+                    }
+                }
+
+                if (card.classList.contains('active')) {
+                    hideMemory();
+                    return;
+                }
+
+                isDragging = true;
+                dragStartX = clientX;
+                dragStartY = clientY;
+                dragOffsetX = offsetX;
+                dragOffsetY = offsetY;
+                canvas.style.cursor = 'grabbing';
+                isAnimatingToCenter = false;
+            }
+
+            function handlePointerMove(clientX, clientY) {
+                if (isDragging && !isAnimatingToCenter && !isResetting) {
+                    offsetX = dragOffsetX + (clientX - dragStartX);
+                    offsetY = dragOffsetY + (clientY - dragStartY);
+                    
+                    const margin = 150;
+                    let minX = -margin, maxX = W + margin;
+                    let minY = -margin, maxY = H + margin;
+                    
+                    for (const s of memoryStars) {
+                        minX = Math.min(minX, -s.x + margin);
+                        maxX = Math.max(maxX, -s.x + W - margin);
+                        minY = Math.min(minY, -s.y + margin);
+                        maxY = Math.max(maxY, -s.y + H - margin);
+                    }
+                    offsetX = Math.max(minX, Math.min(maxX, offsetX));
+                    offsetY = Math.max(minY, Math.min(maxY, offsetY));
+                    
+                    const distFromCenter = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
+                    if (distFromCenter > 200) {
+                        centerHint.classList.add('visible');
+                        clearTimeout(centerHintTimer);
+                        centerHintTimer = setTimeout(() => {
+                            centerHint.classList.remove('visible');
+                        }, 4000);
+                    }
+                }
+            }
+
+            function handlePointerUp() {
+                isDragging = false;
+                canvas.style.cursor = 'grab';
+            }
+
+            canvas.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                handlePointerDown(e.clientX, e.clientY);
+            });
+            canvas.addEventListener('mousemove', (e) => {
+                e.preventDefault();
+                handlePointerMove(e.clientX, e.clientY);
+            });
+            canvas.addEventListener('mouseup', handlePointerUp);
+            canvas.addEventListener('mouseleave', handlePointerUp);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                if (touch) handlePointerDown(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                if (touch) handlePointerMove(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                handlePointerUp();
+            }, { passive: false });
+
+            canvas.style.cursor = 'grab';
+
+            // ─── Drawing ──────────────────────────────────────
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                // ── Dreamy pink dust sky ──
+                const grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H) * 0.9);
+                grad.addColorStop(0, '#4a1a3a');
+                grad.addColorStop(0.2, '#3a152a');
+                grad.addColorStop(0.4, '#2a1020');
+                grad.addColorStop(0.6, '#1a0a18');
+                grad.addColorStop(0.8, '#120810');
+                grad.addColorStop(1, '#0a0508');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // ── Pink dust particles ──
+                const time = Date.now() / 1000;
+                for (const d of dustParticles) {
+                    d.x += Math.sin(time * d.drift + d.angle) * d.speed;
+                    d.y += Math.cos(time * d.drift * 0.7 + d.angle) * d.speed * 0.7;
+                    
+                    if (d.x > W) d.x = 0;
+                    if (d.x < 0) d.x = W;
+                    if (d.y > H) d.y = 0;
+                    if (d.y < 0) d.y = H;
+
+                    const alpha = d.alpha * (0.7 + 0.3 * Math.sin(time * d.speed * 10 + d.angle));
+                    const color = d.color === 'pink' ? 
+                        `rgba(255, 180, 210, ${alpha * 0.5})` : 
+                        `rgba(200, 160, 220, ${alpha * 0.3})`;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+                    const gradient = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.radius);
+                    gradient.addColorStop(0, color);
+                    gradient.addColorStop(0.5, color.replace(/[\d.]+\)$/, (alpha * 0.2) + ')'));
+                    gradient.addColorStop(1, color.replace(/[\d.]+\)$/, '0)'));
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                }
+
+                // ── Background twinkling stars ──
+                for (const s of bgStars) {
+                    const alpha = s.alpha * (0.5 + 0.5 * Math.sin(time * s.twinkleSpeed + s.phase));
+                    let color;
+                    if (s.color === 'pink') {
+                        color = `rgba(255, 200, 230, ${alpha * 0.8})`;
+                    } else if (s.color === 'blue') {
+                        color = `rgba(180, 200, 255, ${alpha * 0.6})`;
+                    } else {
+                        color = `rgba(240, 230, 255, ${alpha * 0.7})`;
+                    }
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                // ── Draw memory stars ──
+                for (let i = 0; i < memoryStars.length; i++) {
+                    const s = memoryStars[i];
+                    const px = s.x + offsetX;
+                    const py = s.y + offsetY;
+
+                    s.pulse += s.pulseSpeed;
+                    const pulseFactor = 1 + 0.2 * Math.sin(s.pulse);
+                    const r = s.baseRadius * pulseFactor;
+                    s.radius = r;
+
+                    const glowIntensity = 0.7 + 0.3 * Math.sin(s.pulse * 0.7 + s.glowPhase);
+                    const alpha = s.alpha * (s.found ? 1.0 : 0.7);
+
+                    // ── Glowing aura ──
+                    const glowSize = r * 8;
+                    const grad2 = ctx.createRadialGradient(px, py, 0, px, py, glowSize);
+                    const glowAlpha = s.found ? alpha * 0.6 : alpha * 0.25;
+                    grad2.addColorStop(0, `rgba(255, 200, 230, ${glowAlpha})`);
+                    grad2.addColorStop(0.15, `rgba(255, 180, 220, ${glowAlpha * 0.6})`);
+                    grad2.addColorStop(0.5, `rgba(200, 150, 220, ${glowAlpha * 0.3})`);
+                    grad2.addColorStop(1, 'rgba(200, 150, 220, 0)');
+                    ctx.fillStyle = grad2;
+                    ctx.beginPath();
+                    ctx.arc(px, py, glowSize, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // ── Secondary warm glow ──
+                    const warmGlow = r * 3.5;
+                    const grad3 = ctx.createRadialGradient(px, py, 0, px, py, warmGlow);
+                    grad3.addColorStop(0, `rgba(255, 220, 200, ${s.found ? alpha * 0.2 : alpha * 0.08})`);
+                    grad3.addColorStop(1, 'rgba(255, 220, 200, 0)');
+                    ctx.fillStyle = grad3;
+                    ctx.beginPath();
+                    ctx.arc(px, py, warmGlow, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // ── Star core ──
+                    ctx.shadowColor = s.found ? 'rgba(255, 200, 230, 0.4)' : 'rgba(200, 180, 220, 0.15)';
+                    ctx.shadowBlur = 30;
+                    ctx.beginPath();
+                    ctx.arc(px, py, r * 0.9, 0, Math.PI * 2);
+                    const coreGrad = ctx.createRadialGradient(px - r*0.3, py - r*0.3, 0, px, py, r);
+                    if (s.found) {
+                        coreGrad.addColorStop(0, `rgba(255, 245, 250, ${alpha * 0.95})`);
+                        coreGrad.addColorStop(0.4, `rgba(255, 215, 240, ${alpha * 0.85})`);
+                        coreGrad.addColorStop(0.7, `rgba(230, 190, 245, ${alpha * 0.7})`);
+                        coreGrad.addColorStop(1, `rgba(200, 160, 230, ${alpha * 0.5})`);
+                    } else {
+                        coreGrad.addColorStop(0, `rgba(230, 220, 240, ${alpha * 0.6})`);
+                        coreGrad.addColorStop(0.5, `rgba(210, 190, 220, ${alpha * 0.5})`);
+                        coreGrad.addColorStop(1, `rgba(180, 160, 200, ${alpha * 0.4})`);
+                    }
+                    ctx.fillStyle = coreGrad;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // ── Bright center ──
+                    ctx.beginPath();
+                    ctx.arc(px, py, r * 0.2, 0, Math.PI * 2);
+                    ctx.fillStyle = s.found ? 
+                        `rgba(255, 255, 255, ${alpha * 0.95})` : 
+                        `rgba(220, 210, 230, ${alpha * 0.5})`;
+                    ctx.fill();
+
+                    // ── Liquid glass reflection ──
+                    ctx.beginPath();
+                    ctx.arc(px - r*0.2, py - r*0.3, r * 0.15, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha * (s.found ? 0.35 : 0.12)})`;
+                    ctx.fill();
+
+                    // ── Cross flare ──
+                    ctx.strokeStyle = `rgba(255, 220, 240, ${s.found ? alpha * 0.15 : alpha * 0.05})`;
+                    ctx.lineWidth = s.found ? 1.5 : 0.8;
+                    for (let ang = 0; ang < Math.PI * 2; ang += Math.PI / 4) {
+                        const dx = Math.cos(ang) * r * 1.8;
+                        const dy = Math.sin(ang) * r * 1.8;
+                        ctx.beginPath();
+                        ctx.moveTo(px - dx, py - dy);
+                        ctx.lineTo(px + dx, py + dy);
+                        ctx.stroke();
+                    }
+
+                    // ── Found ring animation ──
+                    if (s.found) {
+                        const ringProgress = (Math.sin(time * 0.6 + i * 1.2) + 1) / 2;
+                        ctx.beginPath();
+                        ctx.arc(px, py, r * (2.0 + ringProgress * 0.6), 0, Math.PI * 2);
+                        ctx.strokeStyle = `rgba(255, 210, 240, ${0.12 + ringProgress * 0.18})`;
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 8]);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    // ── Glowing pulse ring ──
+                    const pulseRing = (Math.sin(time * 0.8 + i * 0.9) + 1) / 2;
+                    ctx.beginPath();
+                    ctx.arc(px, py, r * (1.2 + pulseRing * 0.3), 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(255, 200, 230, ${s.found ? 0.1 : 0.04})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    // ── Subtle glow particles ──
+                    for (let p = 0; p < 3; p++) {
+                        const angle = time * 0.5 + p * 2.1 + i;
+                        const dist = r * (1.5 + 0.3 * Math.sin(time * 0.7 + p + i));
+                        const px2 = px + Math.cos(angle) * dist;
+                        const py2 = py + Math.sin(angle) * dist;
+                        ctx.beginPath();
+                        ctx.arc(px2, py2, 0.5 + Math.random() * 0.5, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 200, 230, ${s.found ? 0.15 : 0.05})`;
+                        ctx.fill();
+                    }
+                }
+
+                // ── Shooting stars ──
+                const now = Date.now();
+                if (now - lastShootTime > shootInterval + Math.random() * 1000) {
+                    if (shootingStars.length < 4) {
+                        createShootingStar();
+                    }
+                    lastShootTime = now;
+                }
+
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const ss = shootingStars[i];
+                    ss.x += ss.vx;
+                    ss.y += ss.vy;
+                    ss.life -= ss.decay;
+
+                    ss.trail.push({ x: ss.x, y: ss.y });
+                    if (ss.trail.length > 30) ss.trail.shift();
+
+                    if (ss.life <= 0 || ss.x > W + 50 || ss.y > H + 50) {
+                        shootingStars.splice(i, 1);
+                        continue;
+                    }
+
+                    for (let t = 0; t < ss.trail.length - 1; t++) {
+                        const alpha = (t / ss.trail.length) * ss.life * 0.8;
+                        const width = (t / ss.trail.length) * 4;
+                        ctx.beginPath();
+                        ctx.moveTo(ss.trail[t].x, ss.trail[t].y);
+                        ctx.lineTo(ss.trail[t+1].x, ss.trail[t+1].y);
+                        const gradient = ctx.createLinearGradient(
+                            ss.trail[t].x, ss.trail[t].y,
+                            ss.trail[t+1].x, ss.trail[t+1].y
+                        );
+                        gradient.addColorStop(0, `${ss.color}${alpha * 0.1})`);
+                        gradient.addColorStop(0.5, `${ss.color}${alpha * 0.5})`);
+                        gradient.addColorStop(1, `${ss.color}${alpha * 0.8})`);
+                        ctx.strokeStyle = gradient;
+                        ctx.lineWidth = width;
+                        ctx.shadowColor = 'rgba(255, 150, 200, 0.2)';
+                        ctx.shadowBlur = 25;
+                        ctx.stroke();
+                    }
+                    ctx.shadowBlur = 0;
+
+                    const headGrad = ctx.createRadialGradient(ss.x, ss.y, 0, ss.x, ss.y, 25);
+                    headGrad.addColorStop(0, `${ss.color}${ss.life * 0.8})`);
+                    headGrad.addColorStop(0.3, `${ss.color}${ss.life * 0.4})`);
+                    headGrad.addColorStop(1, `${ss.color}0)`);
+                    ctx.fillStyle = headGrad;
+                    ctx.beginPath();
+                    ctx.arc(ss.x, ss.y, 25, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // ── Smooth center animation ──
+                if (isAnimatingToCenter && !isResetting) {
+                    offsetX += (targetOffsetX - offsetX) * 0.1;
+                    offsetY += (targetOffsetY - offsetY) * 0.1;
+                    
+                    if (Math.abs(offsetX - targetOffsetX) < 0.5 && Math.abs(offsetY - targetOffsetY) < 0.5) {
+                        offsetX = targetOffsetX;
+                        offsetY = targetOffsetY;
+                        isAnimatingToCenter = false;
+                    }
+                }
+
+                requestAnimationFrame(draw);
+            }
+
+            // ─── Initialize and Start ──────────────────────────
+            initGame();
+            draw();
+
+            // ─── Handle resize ──────────────────────────────────
+            window.addEventListener('resize', () => {
+                resize();
+                bgStars = generateBackgroundStars();
+                dustParticles = generateDustParticles();
+                for (const s of memoryStars) {
+                    s.x = Math.min(W - 100, Math.max(100, s.x));
+                    s.y = Math.min(H - 100, Math.max(100, s.y));
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>
